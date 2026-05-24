@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>문수현 | 펀드 매니저</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0a0f1e',
+              800: '#0d1528',
+              700: '#111d38',
+              600: '#1a2a4a',
+            },
+            gold: {
+              400: '#f0c040',
+              500: '#d4a017',
+              600: '#b8860b',
+            }
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Pretendard', sans-serif; }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #f0c040;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .project-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    /* 헤더 스크롤 효과 */
+    #navbar {
+      transition: background 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(10, 15, 30, 0.95);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-navy-900 text-white">
+
+  <!-- ── 네비게이션 ── -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 px-6 py-6">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <span class="text-gold-400 font-bold text-2xl md:text-3xl tracking-widest">MSH</span>
+      <ul class="flex gap-10 text-base md:text-lg font-medium text-gray-300">
+        <li><a href="#about"    class="nav-link hover:text-white transition-colors">소개</a></li>
+        <li><a href="#skills"   class="nav-link hover:text-white transition-colors">역량</a></li>
+        <li><a href="#projects" class="nav-link hover:text-white transition-colors">프로젝트</a></li>
+        <li><a href="#contact"  class="nav-link hover:text-white transition-colors">연락처</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="min-h-screen flex items-center justify-center relative overflow-hidden">
+    <!-- 배경 장식 -->
+    <div class="absolute inset-0 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700"></div>
+    <div class="absolute top-1/4 right-1/4 w-96 h-96 bg-gold-500 opacity-5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 left-1/4 w-64 h-64 bg-blue-500 opacity-5 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 text-center px-6">
+      <!-- 아바타 (images/profile.jpg 를 프로젝트에 넣으면 표시됩니다) -->
+      <div class="w-28 h-28 mx-auto mb-8 rounded-full border-2 border-gold-400 overflow-hidden bg-navy-700 shadow-lg shadow-gold-500/20 flex items-center justify-center">
+        <img
+          src="images/profile.jpg"
+          alt="문수현 프로필 사진"
+          class="w-full h-full object-cover hidden"
+          id="profile-photo"
+          onload="this.classList.remove('hidden'); document.getElementById('profile-fallback').classList.add('hidden')"
+          onerror="this.classList.add('hidden'); document.getElementById('profile-fallback').classList.remove('hidden')"
+        />
+        <span id="profile-fallback" class="text-4xl font-bold text-gold-400">문</span>
+      </div>
+
+      <p class="text-gold-400 text-sm font-semibold tracking-[0.3em] uppercase mb-3">Fund Manager</p>
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 tracking-tight">
+        문수현
+      </h1>
+
+      <!-- 역할 뱃지 -->
+      <div class="flex flex-wrap justify-center gap-3 mb-10">
+        <span class="px-4 py-1.5 rounded-full border border-gold-400/50 text-gold-400 text-sm font-medium bg-gold-400/5">
+          주식운용 매니저
+        </span>
+        <span class="px-4 py-1.5 rounded-full border border-blue-400/50 text-blue-300 text-sm font-medium bg-blue-400/5">
+          매크로 애널리스트
+        </span>
+        <span class="px-4 py-1.5 rounded-full border border-purple-400/50 text-purple-300 text-sm font-medium bg-purple-400/5">
+          OCIO 자산배분
+        </span>
+      </div>
+
+      <a href="#about"
+         class="inline-block px-8 py-3 bg-gold-400 text-navy-900 font-bold rounded-full hover:bg-gold-500 transition-colors text-sm tracking-wide">
+        더 알아보기
+      </a>
+    </div>
+
+    <!-- 스크롤 힌트 -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-gray-500 text-xs">
+      <span>Scroll</span>
+      <div class="w-px h-8 bg-gradient-to-b from-gray-500 to-transparent animate-pulse"></div>
+    </div>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section id="about" class="py-28 px-6 relative overflow-hidden">
+    <!-- 배경 장식 -->
+    <div class="absolute top-1/2 -left-32 w-96 h-96 bg-gold-500 opacity-5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 right-1/4 w-80 h-80 bg-blue-500 opacity-5 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+      <div class="fade-in text-center mb-20">
+        <p class="text-gold-400 text-xs font-semibold tracking-[0.3em] uppercase mb-3">About Me</p>
+        <h2 class="text-4xl md:text-5xl font-bold">소개</h2>
+      </div>
+
+      <div class="grid md:grid-cols-5 gap-12 items-center">
+        <!-- 좌측: 이미지 영역 -->
+        <div class="fade-in md:col-span-2 relative">
+          <div class="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl shadow-gold-500/10 border border-white/10">
+            <!-- SVG로 만든 추상 이미지 (적당한 이미지 처리) -->
+            <svg viewBox="0 0 400 500" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1a2a4a"/>
+                  <stop offset="50%" stop-color="#111d38"/>
+                  <stop offset="100%" stop-color="#0a0f1e"/>
+                </linearGradient>
+                <linearGradient id="gold-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f0c040" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#b8860b" stop-opacity="0.6"/>
+                </linearGradient>
+                <linearGradient id="line-grad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f0c040" stop-opacity="0"/>
+                  <stop offset="50%" stop-color="#f0c040" stop-opacity="0.8"/>
+                  <stop offset="100%" stop-color="#f0c040" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="500" fill="url(#bg-grad)"/>
+              <!-- 차트 라인 -->
+              <polyline points="20,380 60,340 100,360 140,300 180,320 220,260 260,240 300,200 340,160 380,120"
+                fill="none" stroke="url(#line-grad)" stroke-width="2.5"/>
+              <polyline points="20,380 60,340 100,360 140,300 180,320 220,260 260,240 300,200 340,160 380,120 380,500 20,500"
+                fill="url(#gold-grad)" opacity="0.15"/>
+              <!-- 점 -->
+              <circle cx="220" cy="260" r="4" fill="#f0c040"/>
+              <circle cx="300" cy="200" r="4" fill="#f0c040"/>
+              <circle cx="380" cy="120" r="5" fill="#f0c040"/>
+              <!-- 그리드 -->
+              <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+                <line x1="0" y1="100" x2="400" y2="100"/>
+                <line x1="0" y1="200" x2="400" y2="200"/>
+                <line x1="0" y1="300" x2="400" y2="300"/>
+                <line x1="0" y1="400" x2="400" y2="400"/>
+              </g>
+              <!-- 텍스트 -->
+              <text x="40" y="60" fill="#f0c040" font-family="Pretendard, sans-serif" font-size="14" font-weight="700" letter-spacing="3">PORTFOLIO</text>
+              <text x="40" y="82" fill="#ffffff" font-opacity="0.6" font-family="Pretendard, sans-serif" font-size="11" letter-spacing="2">FUND MANAGER · 2025</text>
+            </svg>
+
+            <!-- 오버레이 배지 -->
+            <div class="absolute bottom-6 left-6 right-6 backdrop-blur-md bg-navy-900/60 border border-white/10 rounded-xl p-4">
+              <p class="text-gold-400 text-xs font-semibold tracking-widest uppercase mb-1">Now</p>
+              <p class="text-white text-sm font-medium">증권사 주식운용 / 매크로 / OCIO 자산배분</p>
+            </div>
+          </div>
+
+          <!-- 데코 박스 -->
+          <div class="absolute -top-4 -right-4 w-24 h-24 border-2 border-gold-400/30 rounded-2xl -z-10"></div>
+          <div class="absolute -bottom-4 -left-4 w-32 h-32 bg-gold-400/5 rounded-2xl -z-10"></div>
+        </div>
+
+        <!-- 우측: 텍스트 영역 -->
+        <div class="fade-in md:col-span-3 space-y-6">
+          <p class="text-gold-400 text-sm font-semibold tracking-[0.25em] uppercase">Hello, I'm</p>
+          <h3 class="text-3xl md:text-4xl font-bold leading-tight">
+            숫자 너머의 흐름을 읽는<br/>
+            <span class="text-gold-400">펀드 매니저</span>입니다.
+          </h3>
+          <p class="text-gray-400 leading-relaxed text-base">
+            증권사에서 주식 포트폴리오를 운용하며 글로벌 매크로 변수와 시장 흐름을 분석합니다.
+            단기 알파보다 구조적인 변화에 베팅하는 것을 선호하며, 데이터·모델·직관의 균형을 중요시합니다.
+          </p>
+          <p class="text-gray-400 leading-relaxed text-base">
+            연기금·공제회 등 기관 투자자를 위한 OCIO 자산배분 전략을 설계하고,
+            Python·SQL 기반의 퀀트 도구로 의사결정을 자동화하는 일에도 관심이 많습니다.
+          </p>
+
+          <!-- 키 포인트 -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+            <div>
+              <p class="text-3xl font-bold text-gold-400">10+</p>
+              <p class="text-gray-500 text-xs tracking-wider uppercase mt-1">Years Exp.</p>
+            </div>
+            <div>
+              <p class="text-3xl font-bold text-gold-400">3</p>
+              <p class="text-gray-500 text-xs tracking-wider uppercase mt-1">Domains</p>
+            </div>
+            <div>
+              <p class="text-3xl font-bold text-gold-400">∞</p>
+              <p class="text-gray-500 text-xs tracking-wider uppercase mt-1">Curiosity</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SKILLS ── -->
+  <section id="skills" class="py-28 px-6 bg-navy-800/50">
+    <div class="max-w-6xl mx-auto">
+      <div class="fade-in text-center mb-16">
+        <p class="text-gold-400 text-xs font-semibold tracking-[0.3em] uppercase mb-3">Skills</p>
+        <h2 class="text-3xl md:text-4xl font-bold">역량</h2>
+        <p class="text-gray-400 text-sm mt-4">카드를 클릭하면 자세한 설명을 볼 수 있어요</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5" id="skill-cards"></div>
+    </div>
+  </section>
+
+  <!-- ── SKILL DETAIL MODAL ── -->
+  <div id="skill-modal" class="fixed inset-0 z-[100] hidden items-center justify-center px-6">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="skill-modal-bg"></div>
+    <div class="relative bg-navy-800 border border-white/10 rounded-2xl max-w-lg w-full p-8 shadow-2xl z-10 max-h-[85vh] overflow-y-auto">
+      <button id="skill-modal-close" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-navy-700 hover:bg-navy-600 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+      <div id="skill-modal-icon-wrap" class="w-14 h-14 rounded-xl flex items-center justify-center mb-5">
+        <span id="skill-modal-icon" class="text-2xl"></span>
+      </div>
+      <p id="skill-modal-tag" class="text-xs font-semibold tracking-[0.25em] uppercase mb-2"></p>
+      <h3 id="skill-modal-title" class="text-2xl font-bold mb-4 text-white"></h3>
+      <p id="skill-modal-desc" class="text-gray-400 leading-relaxed mb-6"></p>
+      <div>
+        <p class="text-xs font-semibold text-gray-500 tracking-widest uppercase mb-3">Keywords</p>
+        <div id="skill-modal-tags" class="flex flex-wrap gap-2"></div>
+      </div>
+      <a id="skill-modal-link" href="#projects" class="inline-flex items-center gap-2 mt-6 text-gold-400 text-sm font-semibold hover:text-gold-500 transition-colors">
+        관련 프로젝트 보기
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- ── PROJECTS ── -->
+  <section id="projects" class="py-28 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="fade-in text-center mb-16">
+        <p class="text-gold-400 text-xs font-semibold tracking-[0.3em] uppercase mb-3">Projects</p>
+        <h2 class="text-3xl md:text-4xl font-bold">프로젝트</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+
+        <!-- 프로젝트 카드 1 -->
+        <div class="fade-in project-card bg-navy-800 border border-white/5 rounded-2xl overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-gold-400 to-gold-600"></div>
+          <div class="p-8">
+            <div class="flex items-center justify-between mb-5">
+              <span class="text-xs font-semibold text-gold-400 tracking-widest uppercase">운용 전략</span>
+              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-3 text-white">글로벌 매크로 전략 포트폴리오</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+              글로벌 금리·환율 변화에 기반한 멀티에셋 포트폴리오 구성. 연간 수익률 목표 대비 초과 달성.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 bg-gold-400/10 text-gold-400 rounded-full text-xs">매크로</span>
+              <span class="px-3 py-1 bg-gold-400/10 text-gold-400 rounded-full text-xs">멀티에셋</span>
+              <span class="px-3 py-1 bg-gold-400/10 text-gold-400 rounded-full text-xs">FX</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 프로젝트 카드 2 -->
+        <div class="fade-in project-card bg-navy-800 border border-white/5 rounded-2xl overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-blue-500 to-blue-700"></div>
+          <div class="p-8">
+            <div class="flex items-center justify-between mb-5">
+              <span class="text-xs font-semibold text-blue-400 tracking-widest uppercase">OCIO</span>
+              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-3 text-white">OCIO 자산배분 모델 설계</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+              연기금·공제회 대상 외부 CIO 서비스 제공. SAA/TAA 통합 프레임워크 구축 및 리밸런싱 자동화.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 bg-blue-400/10 text-blue-400 rounded-full text-xs">자산배분</span>
+              <span class="px-3 py-1 bg-blue-400/10 text-blue-400 rounded-full text-xs">SAA/TAA</span>
+              <span class="px-3 py-1 bg-blue-400/10 text-blue-400 rounded-full text-xs">리밸런싱</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 프로젝트 카드 3 -->
+        <div class="fade-in project-card bg-navy-800 border border-white/5 rounded-2xl overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-purple-500 to-purple-700"></div>
+          <div class="p-8">
+            <div class="flex items-center justify-between mb-5">
+              <span class="text-xs font-semibold text-purple-400 tracking-widest uppercase">퀀트</span>
+              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-3 text-white">퀀트 주식 스크리닝 시스템</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+              팩터 기반 주식 스크리닝 모델 개발. 밸류·모멘텀·퀄리티 팩터를 결합한 종목 선별 자동화.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 bg-purple-400/10 text-purple-400 rounded-full text-xs">팩터투자</span>
+              <span class="px-3 py-1 bg-purple-400/10 text-purple-400 rounded-full text-xs">Python</span>
+              <span class="px-3 py-1 bg-purple-400/10 text-purple-400 rounded-full text-xs">백테스트</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ── -->
+  <section id="contact" class="py-28 px-6 bg-navy-800/50">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="fade-in">
+        <p class="text-gold-400 text-xs font-semibold tracking-[0.3em] uppercase mb-3">Contact</p>
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">연락하기</h2>
+        <p class="text-gray-400 mb-14 leading-relaxed">
+          투자 관련 문의, 협업 제안 또는 네트워킹을 원하신다면 언제든지 연락주세요.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-8 md:gap-12">
+          <a href="mailto:shawn@gmail.com"
+             class="inline-flex items-center gap-3 px-10 py-4 bg-gold-400 text-navy-900 font-bold rounded-full hover:bg-gold-500 transition-colors text-sm tracking-wide group">
+            <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            shawn@gmail.com
+          </a>
+
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-3 px-10 py-4 bg-navy-700 border border-white/10 text-white font-bold rounded-full hover:border-gold-400/50 hover:text-gold-400 transition-colors text-sm tracking-wide group">
+            <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+            </svg>
+            LinkedIn
+          </a>
+
+          <a href="https://github.com/" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-3 px-10 py-4 bg-navy-700 border border-white/10 text-white font-bold rounded-full hover:border-gold-400/50 hover:text-gold-400 transition-colors text-sm tracking-wide group">
+            <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="py-8 px-6 border-t border-white/5">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-gray-600 text-sm">
+      <span>© 2025 문수현. All rights reserved.</span>
+      <span class="text-xs tracking-widest">FUND MANAGER · ANALYST · OCIO</span>
+    </div>
+  </footer>
+
+  <script>
+    // 스크롤 시 navbar 스타일 변경
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Intersection Observer — 스크롤 페이드인
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // ── Skills 카드 데이터 ─────────────────────────────
+    const skills = [
+      {
+        id: 'portfolio',
+        tag: 'Finance',
+        title: '포트폴리오 운용',
+        icon: '📈',
+        color: 'gold',
+        short: '주식 포트폴리오 구성·리밸런싱·성과 관리',
+        desc: '국내외 주식 포트폴리오를 직접 운용하며 벤치마크 대비 초과수익을 추구합니다. 섹터 배분, 종목 비중, 리스크 한도 내에서 리밸런싱 전략을 설계하고, 분기별로 성과 어트리뷰션을 분석합니다.',
+        keywords: ['Equity', 'Rebalancing', 'Attribution', 'Benchmark']
+      },
+      {
+        id: 'macro',
+        tag: 'Finance',
+        title: '매크로 분석',
+        icon: '🌐',
+        color: 'blue',
+        short: '금리·환율·원자재 등 매크로 변수 분석',
+        desc: '연준·한은 통화정책, 금리 커브, 달러 인덱스, 원자재 사이클 등을 추적해 글로벌 자산군 흐름을 진단합니다. 매크로 시그널을 운용 전략과 자산배분에 통합해 의사결정에 반영합니다.',
+        keywords: ['Fed', 'FX', 'Yield Curve', 'Commodities']
+      },
+      {
+        id: 'ocio',
+        tag: 'Finance',
+        title: 'OCIO 자산배분',
+        icon: '🏛️',
+        color: 'purple',
+        short: '연기금·공제회 대상 외부 CIO 솔루션',
+        desc: '연기금·공제회 등 기관 투자자를 위한 전략적(SAA)·전술적(TAA) 자산배분 모델을 설계합니다. 리스크 버짓 기반 배분과 동적 리밸런싱 룰을 구축해 장기 목표 수익률을 달성합니다.',
+        keywords: ['SAA', 'TAA', 'Pension', 'Risk Budget']
+      },
+      {
+        id: 'risk',
+        tag: 'Finance',
+        title: '리스크 관리',
+        icon: '🛡️',
+        color: 'gold',
+        short: 'VaR·시나리오·스트레스 테스트',
+        desc: 'VaR / Expected Shortfall, 시나리오 분석, 스트레스 테스트로 포트폴리오 리스크를 정량화합니다. 한도 위반 모니터링과 헤지 전략 수립까지 일관된 프레임워크로 관리합니다.',
+        keywords: ['VaR', 'Stress Test', 'Hedging', 'Limits']
+      },
+      {
+        id: 'quant',
+        tag: 'Quant',
+        title: '퀀트 분석',
+        icon: '🧮',
+        color: 'purple',
+        short: '팩터 모델·백테스트·시그널 개발',
+        desc: '밸류·모멘텀·퀄리티 등 멀티팩터 모델을 구축하고 백테스트를 통해 시그널의 강건성을 검증합니다. 거래비용·슬리피지·생존편향을 반영한 현실적인 시뮬레이션을 수행합니다.',
+        keywords: ['Factor', 'Backtest', 'Alpha', 'Signal']
+      },
+      {
+        id: 'valuation',
+        tag: 'Finance',
+        title: '밸류에이션',
+        icon: '💹',
+        color: 'gold',
+        short: 'DCF·상대가치·SOTP 평가',
+        desc: 'DCF, 상대가치(PER/EV-EBITDA), SOTP 등 다양한 밸류에이션 기법을 활용해 종목의 적정 가치를 산출합니다. 산업 사이클과 경쟁구도까지 반영한 펀더멘털 분석을 병행합니다.',
+        keywords: ['DCF', 'Multiples', 'SOTP', 'Fundamentals']
+      },
+      {
+        id: 'python',
+        tag: 'Tech',
+        title: 'Python · 데이터',
+        icon: '🐍',
+        color: 'blue',
+        short: 'pandas·NumPy·시각화·자동화',
+        desc: 'pandas, NumPy, matplotlib, plotly로 금융 데이터를 처리하고 시각화합니다. 반복적인 리서치·리포팅 작업을 스크립트로 자동화해 분석 시간을 단축합니다.',
+        keywords: ['pandas', 'NumPy', 'plotly', 'Jupyter']
+      },
+      {
+        id: 'sql',
+        tag: 'Tech',
+        title: 'SQL · BI',
+        icon: '🗄️',
+        color: 'blue',
+        short: '데이터베이스 쿼리·Tableau·Power BI',
+        desc: '대용량 시장 데이터를 SQL로 추출·가공하고 Tableau, Power BI로 대시보드를 구축합니다. 운용 성과와 리스크 지표를 실시간으로 모니터링하는 BI 환경을 설계합니다.',
+        keywords: ['SQL', 'Tableau', 'Power BI', 'Dashboard']
+      }
+    ];
+
+    const colorMap = {
+      gold:   { bg: 'bg-gold-400/10',    text: 'text-gold-400',   border: 'hover:border-gold-400/40' },
+      blue:   { bg: 'bg-blue-400/10',    text: 'text-blue-300',   border: 'hover:border-blue-400/40' },
+      purple: { bg: 'bg-purple-400/10',  text: 'text-purple-300', border: 'hover:border-purple-400/40' }
+    };
+
+    // 카드 렌더링
+    const cardsEl = document.getElementById('skill-cards');
+    cardsEl.innerHTML = skills.map((s, i) => {
+      const c = colorMap[s.color];
+      return `
+        <button data-skill-id="${s.id}"
+          class="fade-in text-left bg-navy-800 border border-white/5 rounded-2xl p-6 ${c.border} hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 transition-all duration-300 cursor-pointer group">
+          <div class="w-12 h-12 ${c.bg} rounded-xl flex items-center justify-center mb-4 text-2xl">${s.icon}</div>
+          <p class="text-xs font-semibold ${c.text} tracking-widest uppercase mb-1">${s.tag}</p>
+          <h3 class="font-bold text-base mb-2 text-white">${s.title}</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">${s.short}</p>
+          <div class="flex items-center gap-1.5 mt-4 ${c.text} text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+            자세히 보기
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </button>`;
+    }).join('');
+
+    // 새로 추가된 fade-in 카드들도 observer에 등록
+    document.querySelectorAll('#skill-cards .fade-in').forEach(el => observer.observe(el));
+
+    // 모달 제어
+    const modal      = document.getElementById('skill-modal');
+    const modalBg    = document.getElementById('skill-modal-bg');
+    const modalClose = document.getElementById('skill-modal-close');
+
+    function openModal(id) {
+      const s = skills.find(x => x.id === id);
+      if (!s) return;
+      const c = colorMap[s.color];
+      document.getElementById('skill-modal-icon-wrap').className = `w-14 h-14 ${c.bg} rounded-xl flex items-center justify-center mb-5`;
+      document.getElementById('skill-modal-icon').textContent  = s.icon;
+      const tagEl = document.getElementById('skill-modal-tag');
+      tagEl.textContent = s.tag;
+      tagEl.className   = `text-xs font-semibold tracking-[0.25em] uppercase mb-2 ${c.text}`;
+      document.getElementById('skill-modal-title').textContent = s.title;
+      document.getElementById('skill-modal-desc').textContent  = s.desc;
+      document.getElementById('skill-modal-tags').innerHTML = s.keywords
+        .map(k => `<span class="px-3 py-1 ${c.bg} ${c.text} rounded-full text-xs font-medium">${k}</span>`)
+        .join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    cardsEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-skill-id]');
+      if (btn) openModal(btn.dataset.skillId);
+    });
+    modalBg.addEventListener('click', closeModal);
+    modalClose.addEventListener('click', closeModal);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>
